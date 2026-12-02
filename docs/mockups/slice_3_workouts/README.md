@@ -4,48 +4,70 @@ UI references for [`docs/vertical_slices/slice_3_workouts/`](../../vertical_slic
 
 Chrome (charcoal bar, coral welcome band, warm page, coral primary buttons) matches `docs/brand_style_guide.md`. Fitness Overview content remains [`../nov_2026_tickets/F-fitness-overview.png`](../nov_2026_tickets/F-fitness-overview.png) (OV.1).
 
-## Option B (locked Nov 23, 2026)
+Where a frame and the README disagree, the **Slice 3 README wins**.
 
-These three phone frames (390 px wide, 2x) show the locked logging flow from the Slice 3 README. Where a frame and the README disagree, the README wins.
+## Option B (locked logging + Dec 1 design pass)
 
-![Option B day view](./option-b-01-day-view.png)
+Phone frames for the locked day view + Track flow (D1), plus the Dec 1 pass for finish, picker, empty tab, templates, and Track details (D19/D22/D23/D34/D47).
 
-**`option-b-01-day-view.png`**: the D1 day view with ‹ Today › date arrows (the date stays editable), one card per exercise, the D11 trophy on the PR set row, a D8 per-set note icon, a D28 cardio card (Treadmill Run, time · distance · effort), **+ Add exercise**, and the D21 sticky bar with **Finish workout**.
+### Logging
+
+![Option B day view](./option-b-01-day-view.jpg)
+
+**`option-b-01-day-view.jpg`** (updated Dec 1): day view with date pill, optional mood-before chips (D34), exercise cards with muscle chips, **group labels** (D47, e.g. Superset A), target line as `sets × reps · rest` only (tempo stays in the note — D22), PR trophy, cardio card, **+ Add exercise**, sticky **Finish workout**.
 
 ![Option B Track screen](./option-b-02-track.png)
 
-**`option-b-02-track.png`**: the D1 Track screen for one exercise (Track and History tabs, D22 info button). It has D27 steppers (5 lb, reps by 1) in boxed inputs with the unit inside, the D24 "From last time" prefill, optional RPE chips, the warm-up toggle, the D8 per-set **Add note**, **Save set** (save on tick) and **Clear**, today's set list, and the D13/D25 rest timer in the sticky bar with +30s, Skip and **Keep screen on**.
+**`option-b-02-track.png`**: strength Track — steppers, last-time prefill, RPE, warm-up, Add note, Save set / Clear, rest timer.
 
 ![Option B History tab and cardio Track](./option-b-03-history-and-cardio.png)
 
-**`option-b-03-history-and-cardio.png`**: (a) the D16 per-exercise History tab, with past sessions newest first and the D11 trophy on the heaviest set; (b) the D28 cardio Track screen, with boxed Time (mm:ss), Distance with an mi/km/m unit, optional Effort, D24 prefill, Save and Clear, and no steppers or rest timer.
+**`option-b-03-history-and-cardio.png`**: (a) per-exercise History tab; (b) cardio Track (time, distance, effort; no steppers or rest timer).
 
-**Mockup-only details, not built:**
+![Option B finish summary](./option-b-04-finish.jpg)
 
-- The green **"Slice 3 · Option B"** tag in the nav is a mockup label. The real nav has no such tag.
-- The Seated Cable Row target line on `option-b-01-day-view.png` reads "tempo 3010". Tempo is **not** a field in Slice 3. It lives in the exercise note (D22), per the Slice 3 README. The real target line shows sets, reps and rest only.
+**`option-b-04-finish.jpg`**: finish summary — duration pre-fill (D23), optional session effort, optional mood-after (D34), optional Save as template, **Save & finish**.
 
-The JPG images below are the pre-lock frames from 2026-11-23. Frames not covered by Option B still wait on a design pass. Do not edit the JPG files. The Slice 3 README wins over any image.
+### Picker, empty tab, templates, details
 
-The locked log is **Option B**: a day view plus a per-exercise Track screen (D1, changed Nov 23, 2026), shown in the Option B frames above. The three JPGs below are kept for reference. **For the logging flow they are superseded by Option B**: `log-workout-desktop.jpg` shows the earlier inline layout. The Workouts tab and picker frames are still the pre-lock versions.
+![Option B exercise picker](./option-b-05-picker.jpg)
+
+**`option-b-05-picker.jpg`**: add-exercise sheet with search, muscle chips, fuzzy-duplicate warning, **Use existing** / **Create anyway** (D19), create custom (Strength/Cardio).
+
+![Option B empty Workouts tab](./option-b-06-empty-workouts.jpg)
+
+**`option-b-06-empty-workouts.jpg`**: honest empty Workouts tab (no sample history rows) + welcome **+ Log workout**.
+
+![Option B templates](./option-b-07-templates.jpg)
+
+**`option-b-07-templates.jpg`**: thin templates list — standalone workout **Start log**, program **Choose workout**, muted PDF import until 3.1.
+
+![Option B Track details](./option-b-08-details.jpg)
+
+**`option-b-08-details.jpg`**: Track details — **per dumbbell** load hint (D10) and open template-note popover with tempo text in the note (D22).
+
+### Prior Option B PNG (day view)
+
+`option-b-01-day-view.png` is the Nov 23 frame (tempo on the target line; no group labels). Prefer **`option-b-01-day-view.jpg`** above.
+
+## Pre-lock desktop JPGs (reference only)
 
 | File | What it is |
 |------|------------|
-| `workouts-tab-desktop.jpg` | Pre-lock Workouts tab: history list + this-week progress, welcome band **+ Log workout**. |
-| `log-workout-desktop.jpg` | **Superseded for the logging flow by Option B.** Pre-lock log form: session name, date, duration, set tables, Save workout. No live session clock, which still matches D1. It does not yet show tick-to-save, the rest pill, the per-dumbbell hint, the notes info button, the PR badge, or the sticky save/finish bar. |
-| `exercise-picker-desktop.jpg` | Pre-lock Add exercise modal: search, muscle chips, create custom. It does not yet show the fuzzy-duplicate warning or **Create anyway**. |
+| `workouts-tab-desktop.jpg` | Pre-lock Workouts tab with sample history. Prefer `option-b-06` / `option-b-07` for empty + templates. |
+| `log-workout-desktop.jpg` | **Superseded** inline log. Use Option B day/Track frames. |
+| `exercise-picker-desktop.jpg` | Pre-lock picker. Prefer `option-b-05-picker.jpg` (includes Create anyway). |
 
 ## How to read these
 
-1. **Capture is Option B** (D1, changed Nov 23, 2026): day view, then Track at `?exercise=`. Save set still saves immediately. No live session or stopwatch. See the Option B frames above. The committed `log-workout-desktop.jpg` is the older inline form and is superseded for logging.
+1. **Capture is Option B** (D1): day view, then Track at `?exercise=`. Save set saves immediately. No live session or stopwatch.
 2. **+ Log workout** opens a new log for today. No start chooser (D15).
-3. The Library tab stays coming soon. The picker search sheet is the only library UI. The per-exercise history view (past sets and the PR badge) is not a Library page (D16).
-4. The Workouts tab mock may still show Overview as a tab; Overview content stays off until OV.1 with this slice.
-5. Written README wins when it disagrees with a JPG.
+3. Group labels on the day log are **snapshots** (D47), not live template links.
+4. Tempo belongs in the exercise note (D22), not the target line.
+5. The Library tab stays coming soon. Picker search is the only library UI (D16).
+6. Written README wins when it disagrees with an image.
 
-## Still needed from the design pass
+## Mockup-only / AI-frame caveats
 
-- Phone-width frame for the finish summary. (The log, Track and History are covered by Option B above.)
-- Per-dumbbell hint, the duplicate warning with Create anyway, and the template-notes popover open. (The PR trophy, History view, rest pill and info button appear in Option B.)
-- Template list / start-from-template frame when ticket 3.6 is specified.
-- Empty-state Workouts tab frame (honest empty, no sample rows).
+- Sample names, loads, and counts are not product copy to ship.
+- Generated frames may show slightly wrong control chrome (e.g. free-text RPE). Treat layout and locked fields as the signal; implement from the Slice 3 README.
