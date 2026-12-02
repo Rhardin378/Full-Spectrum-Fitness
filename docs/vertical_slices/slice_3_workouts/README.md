@@ -88,13 +88,13 @@ Ryan locked this table on Nov 23, 2026. Later that day he revised D13, added D22
 | D44 | Source template ids | Nullable `source_program_template_id` and `source_workout_template_id` on sessions. | Provenance without live binding. |
 | D45 | Delete rules | Soft-delete sessions and templates; soft-hide custom exercises. Historical refs stay readable; hidden customs leave the picker. | Safe cleanup without breaking history. |
 | D46 | Finish minimum | Finish needs ≥1 exercise with ≥1 performed set. Empty in-progress logs are allowed while logging. | Prevents empty completed history rows. |
-| D47 | Log groups | No exercise groups on completed sessions in Slice 3. Order only. | Keeps logging simple; groups stay on templates. |
+| D47 | Log groups | Start-from-template snapshots `group_type` / `group_label` / optional `group_position` onto `workout_exercises` so history can show labels. Not a live template `group_id`. | History keeps superset/circuit labels after template edits. |
 
 ## What the user can do (target)
 
 ### Workouts tab (`/fitness/workouts`)
 
-- See recent **completed** sessions (date, name, duration, exercise count, volume). Volume is reps × load as entered (D10). Cardio work shows total time instead of volume (D28). Soft-deleted and `in_progress` sessions are absent (D37, D45).
+- See recent **completed** sessions (date, name, duration, exercise count, volume). Volume is reps × load as entered (D10). Cardio work shows total time instead of volume (D28). Soft-deleted and `in_progress` sessions are absent (D37, D45). Opened sessions show snapshotted group labels when present (D47).
 - Empty state: calm copy + **+ Log workout**, which opens a new log for today. No start chooser (D15).
 - Start from a template on this tab, not from the welcome band (copies `target_*`, D36). Soft-deleted templates cannot start a new log (D45).
 - Open a session for read/edit.
@@ -105,7 +105,7 @@ Ryan locked this table on Nov 23, 2026. Later that day he revised D13, added D22
 
 Option B (D1, changed Nov 23, 2026). The normal nav stays. No focus mode (D21). No live session and no stopwatch.
 
-**Day view.** `‹ Today, Mon Nov 23 ›` steps one day. The pill opens a picker. Forward is disabled on today. Opening the log creates or resumes today’s `in_progress` session (D37). Session name is required. Optional mood chip (D34) near the top: same 1–10 journal scale, skippable, stores `mood_before`. One card per exercise: muscle chip, target line from frozen `target_*` when started from a template (D36), then read-only logged rows (warm-up tag, weight × reps or time · distance, RPE or effort, note indicator, PR trophy). “N more sets · tap to log” when target sets remain. Then + Add exercise. The sticky bar shows the saved count and Finish workout.
+**Day view.** `‹ Today, Mon Nov 23 ›` steps one day. The pill opens a picker. Forward is disabled on today. Opening the log creates or resumes today’s `in_progress` session (D37). Session name is required. Optional mood chip (D34) near the top: same 1–10 journal scale, skippable, stores `mood_before`. One card per exercise: muscle chip, optional group label from the D47 snapshot when present, target line from frozen `target_*` when started from a template (D36), then read-only logged rows (warm-up tag, weight × reps or time · distance, RPE or effort, note indicator, PR trophy). “N more sets · tap to log” when target sets remain. Then + Add exercise. The sticky bar shows the saved count and Finish workout.
 
 **Track.** Same route, `?exercise=<workout_exercise id>`, full screen on phone. Refresh and back return to this screen. Header: back to the day log, name, muscle, target, (i) for the D22 note, and a strength-only timer icon (D13/D25). Tabs: Track and History. History is D16.
 
@@ -146,7 +146,8 @@ workout_sessions — user_id (D40), performed_on, name,
   source_program_template_id, source_workout_template_id (D44),
   deleted_at
   └─ workout_exercises — user_id, position, exercise_id, notes,
-       target_notes (D36; from template)
+       target_notes (D36; from template),
+       group_type, group_label, group_position null (D47 snapshot; not live FK)
        └─ workout_sets — id (client uuid PK), user_id, position,
             performed: reps, load, load_unit, load_text,
               rpe numeric (D42), rir, is_warmup, notes 1–500,
@@ -154,7 +155,6 @@ workout_sessions — user_id (D40), performed_on, name,
             targets (D36): target_reps_exact/min/max/text,
               target_load_value/unit/text, target_rest_seconds,
               target_rpe, target_rir
-            -- no group_id on completed sets (D47)
 
 program_templates — user_id, kind workout|program (D38), name, deleted_at
   └─ workout_templates — user_id, position, name, week_label, day_label

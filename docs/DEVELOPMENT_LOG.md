@@ -36,10 +36,11 @@ Handoff pack: [README.md](./README.md).
 - Docs only. Closed the remaining Slice 3 physical-model gaps from the Dec 1 audit as **D35–D47** in [`docs/vertical_slices/nov_26_2026_slice_3_1_lock_in/README.md`](./vertical_slices/nov_26_2026_slice_3_1_lock_in/README.md) and [`docs/vertical_slices/slice_3_workouts/README.md`](./vertical_slices/slice_3_workouts/README.md).
 - Updated ticket 3.1/3.4 scope and corrected PRD template hierarchy naming (`WorkoutTemplate`, tempo in notes, `target_*` snapshot).
 - Re-landed the Nov 26 lock-in pack (D29–D34, I1–I15) onto main because PR #103 had not merged.
+- Interactive lock-in confirmed Gaps 4–13; **D47 flipped** from provisional “order only” to snapshot `group_type` / `group_label` / optional `group_position` on `workout_exercises` so history shows labels.
 
 ### Decisions
 
-- Checked prescription columns (not JSONB); log `target_*` snapshot; session `in_progress`/`completed`; program `kind`; group table; denormalized `user_id`; `aliases text[]`; numeric set RPE; explicit prescription fields; source template ids; soft-delete/hide rules; Finish minimum; no groups on completed logs.
+- Checked prescription columns (not JSONB); log `target_*` snapshot; session `in_progress`/`completed`; program `kind`; group table; denormalized `user_id`; `aliases text[]`; numeric set RPE; explicit prescription fields; source template ids; soft-delete/hide rules; Finish minimum; snapshot group labels onto completed logs (D47).
 
 ### Issues
 

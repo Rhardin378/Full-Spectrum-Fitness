@@ -44,7 +44,7 @@ Migrations for `exercises` (global seed + owner custom), completed workout table
 
 - Seed about 120–150 common exercises with slug, name, `aliases text[]` (D41), primary muscle, optional equipment (D4). About 12 are cardio, with primary muscle Cardio: outdoor run, treadmill run, walk, incline treadmill walk, outdoor cycling, stationary bike, rowing machine, elliptical, stair climber, swimming, jump rope, air bike (D28).
 - `exercises.tracking_type` text not null default `strength`, check `strength` or `cardio`. Custom exercises: `user_id` not null; global rows have null owner. Soft-hide customs via `deleted_at` (D45). No parent-link column and no variant action (D20).
-- Completed: sessions → exercises → sets. No rest-seconds on performed sets (D13). No exercise groups on completed sessions (D47).
+- Completed: sessions → exercises → sets. No rest-seconds on performed sets (D13). Snapshot group fields on `workout_exercises` (`group_type`, `group_label`, optional `group_position`) at start-from-template (D47); not a live template `group_id`.
 - `workout_sessions`: `status` `in_progress`\|`completed`, nullable `finished_at` (D37); nullable `source_program_template_id` / `source_workout_template_id` (D44); `session_rpe` null or 1–10 (D23); `mood_before` / `mood_after` null or 1–10 (D34); `duration_minutes` optional; soft-delete `deleted_at`. No new clock column; duration pre-fill reads set saved-at timestamps.
 - Denormalize `user_id` on sessions, exercises, sets, and all template tables; set from auth (D40).
 - `workout_sets.id` is a uuid primary key, `default gen_random_uuid()`, client-supplied (D26). Performed `rpe` is `numeric` for 0.5 steps (D42). No `client_id` and no `is_pr`. `ON CONFLICT (id) DO NOTHING` stays.
@@ -91,7 +91,7 @@ Zod-validated server actions: create/list/update/soft-delete workouts, create cu
 - Date slack window matches measurements/journal pattern.
 - `session_rpe` validates as an integer 1–10 or null. `duration_minutes` validates as a whole number of minutes or null (D23). Out-of-range effort is rejected.
 - `mood_before` and `mood_after` validate as integers 1–10 or null (D34). Out-of-range mood is rejected. Skipping either field stores null and does not block save.
-- Finish rejects sessions with no performed sets; successful Finish sets `status=completed` and `finished_at` (D46, D37). Prescription Zod unions and exclusivity match D35/D43. Start-from-template writes `target_*` and source template ids (D36, D44).
+- Finish rejects sessions with no performed sets; successful Finish sets `status=completed` and `finished_at` (D46, D37). Prescription Zod unions and exclusivity match D35/D43. Start-from-template writes `target_*`, source template ids, and group snapshot fields (D36, D44, D47).
 - Unit tests without a live DB (mock Supabase), including Chicago/UTC calendar cases.
 
 ### Dependencies
@@ -161,7 +161,7 @@ Replace the Workouts coming-soon panel. History list, empty state, Show more win
 - Cardio Track has Time (mm:ss, also h:mm:ss), Distance with mi/km/m inside the box, effort chips 1–10, and a per-set note. No warm-up control, no steppers, and no timer icon. Save does not start the rest timer. D24 prefills the last cardio set, including its unit. Custom create offers Strength or Cardio and defaults to Strength (D28).
 - Per-exercise history for cardio shows date, time, distance, and effort, and no trophy.
 - Opening the log creates or resumes today’s `in_progress` session (D37). Day view shows an optional mood chip near the top (D34): same 1–10 journal scale and “1 = rough, 10 = great” copy. Skipping it stores null `mood_before`. It never blocks logging.
-- Start-from-template copies prescriptions into `target_*` on the log and stores source template ids (D36, D44). Soft-deleted templates cannot start a log (D45).
+- Start-from-template copies prescriptions into `target_*` on the log, stores source template ids, and snapshots group type/label onto log exercises (D36, D44, D47). Soft-deleted templates cannot start a log (D45).
 - Finish pre-fills `duration_minutes` from the first and last ticked set’s saved-at timestamps, rounded to whole minutes (D23). If that span is blank or shorter than the session’s total cardio time, the pre-fill uses the total cardio time (D28). It stays blank when the log date is in the past. The user can edit or clear it. No session clock and no Start button.
 - Finish requires ≥1 exercise with ≥1 performed set (D46). It sets `status=completed` and `finished_at`. Finish has an optional “How hard was that?” 1–10 tap row (`session_rpe`) and an optional after-workout mood chip (`mood_after`, D34). Skipping either stores null. Mood and effort stay separate. Per-set RPE/RIR stay optional (D8). Copy is plain and non-medical. Saving mood never creates a journal entry.
 - Fourth-class junk fields rejected by Zod.

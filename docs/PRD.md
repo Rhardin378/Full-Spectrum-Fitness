@@ -578,7 +578,7 @@ ProgramTemplate (kind: workout | program)
       SetPrescription[] (discriminated reps/load columns, rest, rpe/rir, notes)
 ```
 
-Tempo cues live in exercise notes (no structured tempo column). Starting a log from a template snapshots prescriptions onto log `target_*` columns. Completed workout logs remain separate from reusable prescriptions and do not store exercise groups in Slice 3.
+Tempo cues live in exercise notes (no structured tempo column). Starting a log from a template snapshots prescriptions onto log `target_*` columns and snapshots group type/label onto log exercises so history can show labels. Completed workout logs remain separate from reusable prescriptions; group fields on the log are frozen snapshots, not live template links.
 
 **weekly_check_ins** — one row per user per week: stress, energy, seven required domain scores, optional habits, optional notes. No second mood score, sleep, motivation, nutrition adherence, or life-event text. Slice 2. [ADR-013](./ARCHITECTURE_DECISIONS.md).
 

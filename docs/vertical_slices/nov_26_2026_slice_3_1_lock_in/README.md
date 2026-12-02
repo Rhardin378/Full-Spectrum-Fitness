@@ -54,13 +54,13 @@ These bullets validate the current Slice 3.1 direction. They do not justify soci
 | D38 | Program kind and naming | `program_templates.kind` is `workout` \| `program`. `kind=workout` enforces exactly one `workout_templates` child; the UI shows only that workout’s name (no redundant container name). `kind=program` requires a program name and a confirmed name on every workout (I4). Locked 2026-12-01. | A |
 | D39 | Group membership table | `exercise_groups(id, workout_template_id, type, label, position)` plus nullable `group_id` on `exercise_templates`. Contiguity and “at least two members” are enforced in Zod/domain (D30), not only by DB. Locked 2026-12-01. | A |
 | D40 | Owner identity on children | Denormalize `user_id` onto workout sessions, exercises, sets, program/workout templates, exercise groups, exercise templates, and set prescriptions. Set from `auth.uid()`; never trust a client-supplied owner. RLS matches the measurements pattern. Locked 2026-12-01. | A |
-| D41 | Exercise aliases | Store aliases as `text[]` on `exercises` for Slice 3 search and exact-alias matching. A separate `exercise_aliases` table can wait until weighted import matching needs it. Locked 2026-12-01. | B |
+| D41 | Exercise aliases | Store aliases as `text[]` on `exercises` for Slice 3 search and exact-alias matching. A separate `exercise_aliases` table can wait until weighted import matching needs it. Locked 2026-12-01. | A |
 | D42 | RPE storage | Per-set and prescription `rpe` is `numeric` (not integer) so 0.5 steps from 6–10 remain valid (D8). `session_rpe`, `mood_before`, and `mood_after` stay integers 1–10. Locked 2026-12-01. | A |
 | D43 | Set prescription columns | `set_prescriptions` columns: discriminated reps/load (D35), nullable `rest_seconds`, nullable `rpe` (numeric), nullable `rir`, nullable `notes`. No tempo column (D22). Cardio template exercises use notes for cues; no numeric cardio target columns (D28). Locked 2026-12-01. | A |
 | D44 | Source template linkage | Nullable `source_program_template_id` and `source_workout_template_id` on `workout_sessions` record “started from” for provenance. They are not live joins; targets come from D36. Locked 2026-12-01. | B |
 | D45 | Delete rules | Sessions: soft-delete via `deleted_at` (D7). Templates: soft-delete (`deleted_at`); soft-deleted templates cannot start new logs; existing logs keep targets. Custom exercises: soft-hide (`deleted_at` or equivalent); remain readable on historical logs that reference them; excluded from the picker when hidden. Locked 2026-12-01. | A |
 | D46 | Finish invariants | Finish requires at least one exercise with at least one saved performed set. In-progress sessions may be empty while logging. Finish sets `status=completed` and `finished_at`. Locked 2026-12-01. | A |
-| D47 | Completed-log groups | Slice 3 completed sessions do **not** store exercise groups. Template groups (D30/D39) exist for builder and import; the log keeps exercise order only. Group labels on history can wait. Locked 2026-12-01. | B |
+| D47 | Completed-log groups | At start-from-template, snapshot each exercise’s group onto the log as frozen fields on `workout_exercises` (`group_type`, `group_label`, optional `group_position`). History and day view can show labels (e.g. Superset). Not a live `group_id` FK to template `exercise_groups`. Ungrouped exercises leave these null. Template groups remain the editable source (D30/D39). Locked 2026-12-01. | A |
 
 ### Slice 3.1 import locks (I1–I14)
 
@@ -102,7 +102,8 @@ These bullets validate the current Slice 3.1 direction. They do not justify soci
 - JSONB-only prescription storage (rejected in favor of D35 checked columns).
 - Live-reading the template for day-view targets after start-from-template (rejected; use D36).
 - Inferring session completion from `finished_at` alone without `status` (rejected; use D37).
-- Storing exercise groups on completed log sessions in Slice 3 (deferred; D47).
+- Order-only completed logs with no group label snapshot (rejected; use D47).
+- Live `group_id` from log exercises to template groups (rejected; snapshot fields only).
 
 ## Alignment notes
 

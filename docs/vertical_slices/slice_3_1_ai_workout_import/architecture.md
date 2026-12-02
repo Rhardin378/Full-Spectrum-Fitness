@@ -48,6 +48,7 @@ Required prescription capabilities:
 
 - Discriminated reps/load as checked columns (D35), not JSONB
 - Nullable rest duration, numeric RPE, RIR, notes (tempo cues in exercise notes — D22/D43)
+- Start-from-template snapshots group type/label onto log exercises for history (D47)
 - Domain save path that Slice 3.1 confirmation reuses; import never writes workout tables directly
 
 A standalone workout uses `kind=workout` with exactly one child workout (D38). See [`../nov_26_2026_slice_3_1_lock_in/README.md`](../nov_26_2026_slice_3_1_lock_in/README.md).
