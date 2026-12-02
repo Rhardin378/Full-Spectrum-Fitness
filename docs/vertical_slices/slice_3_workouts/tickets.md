@@ -42,22 +42,23 @@ Migrations for `exercises` (global seed + owner custom), completed workout table
 
 ### Scope (draft)
 
-- Seed about 120–150 common exercises with slug, name, aliases, primary muscle, optional equipment (D4). About 12 are cardio, with primary muscle Cardio: outdoor run, treadmill run, walk, incline treadmill walk, outdoor cycling, stationary bike, rowing machine, elliptical, stair climber, swimming, jump rope, air bike (D28).
-- `exercises.tracking_type` text not null default `strength`, check `strength` or `cardio`.
-- Custom exercises: `user_id` not null; global rows have null owner. No parent-link column and no variant action (D20).
-- Completed: sessions → exercises → sets. No rest-seconds column on completed sets (D13).
-- `workout_sessions.session_rpe`: nullable integer. Check constraint: null or between 1 and 10 inclusive (D23). `duration_minutes` stays optional. No new clock column; duration pre-fill reads the set rows’ saved-at timestamps.
-- `workout_sets.id` is a uuid primary key, `default gen_random_uuid()`, and the client supplies it (D26). No `client_id` column and no `is_pr` column. RLS matches measurements: owner-scoped on `user_id` from the session. `ON CONFLICT (id) DO NOTHING` stays.
-- `workout_sets.notes` nullable text. Check: null or `char_length` between 1 and 500, matching measurements notes (D8). Include it on the column-level insert and update grants.
-- Cardio columns on `workout_sets` (D28): `reps` nullable; `duration_seconds` nullable integer, null or > 0 and ≤ 86400; `distance` nullable numeric, null or > 0; `distance_unit` nullable text, null or `mi` / `km` / `m`. `distance` and `distance_unit` are both null or both set. `reps` or `duration_seconds` is non-null. Insert and update grants name columns, including the new ones, the way measurements names its update columns. `id` and `user_id` stay off the update grant.
-- Templates: program/session/exercise/set_prescription + optional groups. Rest seconds stay nullable on set prescriptions only. `exercise_templates.notes` is nullable text (D22). No rest-timer table.
+- Seed about 120–150 common exercises with slug, name, `aliases text[]` (D41), primary muscle, optional equipment (D4). About 12 are cardio, with primary muscle Cardio: outdoor run, treadmill run, walk, incline treadmill walk, outdoor cycling, stationary bike, rowing machine, elliptical, stair climber, swimming, jump rope, air bike (D28).
+- `exercises.tracking_type` text not null default `strength`, check `strength` or `cardio`. Custom exercises: `user_id` not null; global rows have null owner. Soft-hide customs via `deleted_at` (D45). No parent-link column and no variant action (D20).
+- Completed: sessions → exercises → sets. No rest-seconds on performed sets (D13). No exercise groups on completed sessions (D47).
+- `workout_sessions`: `status` `in_progress`\|`completed`, nullable `finished_at` (D37); nullable `source_program_template_id` / `source_workout_template_id` (D44); `session_rpe` null or 1–10 (D23); `mood_before` / `mood_after` null or 1–10 (D34); `duration_minutes` optional; soft-delete `deleted_at`. No new clock column; duration pre-fill reads set saved-at timestamps.
+- Denormalize `user_id` on sessions, exercises, sets, and all template tables; set from auth (D40).
+- `workout_sets.id` is a uuid primary key, `default gen_random_uuid()`, client-supplied (D26). Performed `rpe` is `numeric` for 0.5 steps (D42). No `client_id` and no `is_pr`. `ON CONFLICT (id) DO NOTHING` stays.
+- `workout_sets.notes` nullable text, null or `char_length` 1–500 (D8). Include on column-level insert/update grants.
+- Target snapshot columns on log exercises/sets (`target_*` reps/load/rest/rpe/rir/notes) for start-from-template (D36).
+- Cardio columns on `workout_sets` (D28): `reps` nullable; `duration_seconds` nullable integer, null or > 0 and ≤ 86400; `distance` nullable numeric, null or > 0; `distance_unit` nullable text, null or `mi` / `km` / `m`. `distance` and `distance_unit` are both null or both set. `reps` or `duration_seconds` is non-null. Insert and update grants name columns. `id` and `user_id` stay off the update grant.
+- Templates: `program_templates` (`kind` workout\|program, D38) → `workout_templates` → `exercise_groups` (D39) + `exercise_templates` → `set_prescriptions` with checked discriminated reps/load columns (D35), nullable rest/rpe/rir/notes (D43). Soft-delete templates via `deleted_at` (D45). No tempo column. No rest-timer table.
 - No AI import tables.
 
 ### Acceptance Criteria
 
 - Local reset applies cleanly.
 - Owner can only read/write own sessions and custom exercises; global exercises are readable by all authenticated users.
-- Unique constraints and checks match the locked README.
+- Unique constraints and checks match the locked README, including D35 exclusivity CHECKs, D37 status, D38 kind=workout single-child rule, and D40 owner columns.
 
 ### Dependencies
 
@@ -89,6 +90,8 @@ Zod-validated server actions: create/list/update/soft-delete workouts, create cu
 - Saving a set accepts the client uuid and uses `ON CONFLICT (id) DO NOTHING`. A second save with the same id does not insert another row (D26). The caller still cannot write another owner’s row.
 - Date slack window matches measurements/journal pattern.
 - `session_rpe` validates as an integer 1–10 or null. `duration_minutes` validates as a whole number of minutes or null (D23). Out-of-range effort is rejected.
+- `mood_before` and `mood_after` validate as integers 1–10 or null (D34). Out-of-range mood is rejected. Skipping either field stores null and does not block save.
+- Finish rejects sessions with no performed sets; successful Finish sets `status=completed` and `finished_at` (D46, D37). Prescription Zod unions and exclusivity match D35/D43. Start-from-template writes `target_*` and source template ids (D36, D44).
 - Unit tests without a live DB (mock Supabase), including Chicago/UTC calendar cases.
 
 ### Dependencies
@@ -157,8 +160,10 @@ Replace the Workouts coming-soon panel. History list, empty state, Show more win
 - Weight +/− steps 5 lb or 2.5 kg. Reps step by 1. Targets are large enough for a phone. Typing still works. There is no per-exercise step setting (D27). Steppers are strength-only.
 - Cardio Track has Time (mm:ss, also h:mm:ss), Distance with mi/km/m inside the box, effort chips 1–10, and a per-set note. No warm-up control, no steppers, and no timer icon. Save does not start the rest timer. D24 prefills the last cardio set, including its unit. Custom create offers Strength or Cardio and defaults to Strength (D28).
 - Per-exercise history for cardio shows date, time, distance, and effort, and no trophy.
+- Opening the log creates or resumes today’s `in_progress` session (D37). Day view shows an optional mood chip near the top (D34): same 1–10 journal scale and “1 = rough, 10 = great” copy. Skipping it stores null `mood_before`. It never blocks logging.
+- Start-from-template copies prescriptions into `target_*` on the log and stores source template ids (D36, D44). Soft-deleted templates cannot start a log (D45).
 - Finish pre-fills `duration_minutes` from the first and last ticked set’s saved-at timestamps, rounded to whole minutes (D23). If that span is blank or shorter than the session’s total cardio time, the pre-fill uses the total cardio time (D28). It stays blank when the log date is in the past. The user can edit or clear it. No session clock and no Start button.
-- Finish has an optional “How hard was that?” 1–10 tap row. Skipping it stores null. Per-set RPE/RIR stay optional (D8). Copy is plain and non-medical.
+- Finish requires ≥1 exercise with ≥1 performed set (D46). It sets `status=completed` and `finished_at`. Finish has an optional “How hard was that?” 1–10 tap row (`session_rpe`) and an optional after-workout mood chip (`mood_after`, D34). Skipping either stores null. Mood and effort stay separate. Per-set RPE/RIR stay optional (D8). Copy is plain and non-medical. Saving mood never creates a journal entry.
 - Fourth-class junk fields rejected by Zod.
 - A custom exercise appears in search for the owner only.
 - The written spec wins where the current images lag. Updated mockups come from a separate design pass.
@@ -186,7 +191,7 @@ Detail page for a session; edit sets; soft-delete with confirm. The finish summa
 ### Acceptance Criteria
 
 - The owner can edit sets and soft-delete the session. A cardio set edits as time, distance and unit, and effort (D28).
-- Duration and session effort are editable on the detail page, and either can be cleared (D23).
+- Duration, session effort, and mood before/after are editable on the detail page, and each can be cleared (D23, D34).
 - The PR badge is recomputed from current log history. Editing or soft-deleting a past session corrects it. No flag is stored (D11).
 - The screen keeps the normal nav. No focus mode (D21).
 
@@ -256,7 +261,7 @@ Feed `performed_on` into activity streak (ADR-014), including a cardio-only sess
 
 ### Description
 
-Unit/action/component coverage for schema rules, D10 volume (no dumbbell doubling; cardio excluded), the D11 trophy (earliest set at the heaviest stored load; ties; warm-ups excluded; cardio excluded; nothing stored; edit and soft-delete change the next read), per-set notes validation and the 1–500 check on strength and cardio, the D13/D25 rest timer (countdown from an end timestamp, +30s, skip, a new tick resetting it, the 90s fallback, no drift across a visibility change, and no auto-start on a cardio save), Track URL state (refresh and back keep `?exercise=`), Clear resetting inputs without deleting a set, D23 duration pre-fill (under 2 sets, past date, rounding, edit, and the cardio-time fallback when the tick span is blank or shorter), `session_rpe` validation (1–10 or null), D24 prefill (position match, warm-up exclusion, suggestion versus confirmed, template targets not logged, cardio unit), D26 idempotent set save (a retry with the same id does not duplicate; the queue resumes), D27 stepper steps (5 lb, 2.5 kg, reps by 1; not on cardio), D28 per-type validation, the set CHECKs, and cross-type rejection, date slack, the duplicate warning, the D22 notes popover (touch, keyboard, aria), history windowing, and the template save contract. No Playwright required in this ticket. No service worker. No Graph tab.
+Unit/action/component coverage for schema rules, D10 volume (no dumbbell doubling; cardio excluded), the D11 trophy (earliest set at the heaviest stored load; ties; warm-ups excluded; cardio excluded; nothing stored; edit and soft-delete change the next read), per-set notes validation and the 1–500 check on strength and cardio, the D13/D25 rest timer (countdown from an end timestamp, +30s, skip, a new tick resetting it, the 90s fallback, no drift across a visibility change, and no auto-start on a cardio save), Track URL state (refresh and back keep `?exercise=`), Clear resetting inputs without deleting a set, D23 duration pre-fill (under 2 sets, past date, rounding, edit, and the cardio-time fallback when the tick span is blank or shorter), `session_rpe` validation (1–10 or null), D34 `mood_before` / `mood_after` validation (1–10 or null; skipping either does not block save; no journal write), D24 prefill (position match, warm-up exclusion, suggestion versus confirmed, template targets not logged, cardio unit), D26 idempotent set save (a retry with the same id does not duplicate; the queue resumes), D27 stepper steps (5 lb, 2.5 kg, reps by 1; not on cardio), D28 per-type validation, the set CHECKs, and cross-type rejection, date slack, the duplicate warning, the D22 notes popover (touch, keyboard, aria), history windowing, and the template save contract. No Playwright required in this ticket. No service worker. No Graph tab.
 
 ### Dependencies
 
