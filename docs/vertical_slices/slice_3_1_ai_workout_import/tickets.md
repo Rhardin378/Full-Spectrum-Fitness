@@ -2,6 +2,8 @@
 
 Copy each section into a GitHub issue after the Slice 3 workout/template foundation is complete.
 
+Locked decisions: [`../nov_26_2026_slice_3_1_lock_in/README.md`](../nov_26_2026_slice_3_1_lock_in/README.md) (I1–I15, D29–D47). Apply those locks when opening issues.
+
 ---
 
 ## Ticket 3.1.1: Lock the canonical workout-template import contract
@@ -16,18 +18,17 @@ Define the versioned domain input that both the manual workout editor and AI imp
 
 ### Scope
 
-- Confirm that Slice 3 supports:
-  - Program templates with ordered sessions
+- Confirm that Slice 3 supports (D29–D47):
+  - One versioned `ProgramTemplate → WorkoutTemplate[]` contract (`kind` workout|program)
   - Optional week/day labels
-  - Ordered exercises
-  - One row per prescribed set
-  - Nullable reps/ranges, load, rest, RPE/RIR, tempo, and notes
-  - Numeric `lb` / `kg` load plus nonstandard load text
-  - Editable superset/circuit/giant-set groupings
+  - Ordered exercises with required `exercise_id`
+  - Set prescriptions that may be empty after acknowledgement
+  - Discriminated reps/load checked columns; rest; numeric RPE/RIR; notes (tempo in notes)
+  - Contiguous editable superset/circuit/giant-set groupings
 - Create one strict, versioned Zod/domain input for canonical template creation.
 - Ensure the manual editor uses the same validation and save path.
 - Define atomic save and idempotency behavior.
-- Document translation rules from an import draft to the canonical input.
+- Document translation rules from an import draft to the canonical input, including exact-alias vs confirmed-fuzzy exercise matching (I2).
 
 ### Acceptance Criteria
 

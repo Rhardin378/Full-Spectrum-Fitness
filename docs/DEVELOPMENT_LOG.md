@@ -29,6 +29,60 @@ Handoff pack: [README.md](./README.md).
 
 ---
 
+## 2026-12-01 — Slice 3 model gaps locked (D35–D47)
+
+### Completed
+
+- Docs only. Closed the remaining Slice 3 physical-model gaps from the Dec 1 audit as **D35–D47** in [`docs/vertical_slices/nov_26_2026_slice_3_1_lock_in/README.md`](./vertical_slices/nov_26_2026_slice_3_1_lock_in/README.md) and [`docs/vertical_slices/slice_3_workouts/README.md`](./vertical_slices/slice_3_workouts/README.md).
+- Updated ticket 3.1/3.4 scope and corrected PRD template hierarchy naming (`WorkoutTemplate`, tempo in notes, `target_*` snapshot).
+- Re-landed the Nov 26 lock-in pack (D29–D34, I1–I15) onto main because PR #103 had not merged.
+- Interactive lock-in confirmed Gaps 4–13; **D47 flipped** from provisional “order only” to snapshot `group_type` / `group_label` / optional `group_position` on `workout_exercises` so history shows labels.
+
+### Decisions
+
+- Checked prescription columns (not JSONB); log `target_*` snapshot; session `in_progress`/`completed`; program `kind`; group table; denormalized `user_id`; `aliases text[]`; numeric set RPE; explicit prescription fields; source template ids; soft-delete/hide rules; Finish minimum; snapshot group labels onto completed logs (D47).
+
+### Issues
+
+- None opened.
+
+### Next
+
+- Implement ticket 3.1 schema against D1–D47 when Slice 3 coding starts.
+
+### AI Notes
+
+- Cursor agent. Docs only; no migrations.
+
+## 2026-11-26 — Slice 3 / 3.1 lock-in (audit)
+
+### Completed
+
+- Docs only. Recorded Ryan’s Nov 26 lock-in in [`docs/vertical_slices/nov_26_2026_slice_3_1_lock_in/README.md`](./vertical_slices/nov_26_2026_slice_3_1_lock_in/README.md).
+- Extended Slice 3 decisions with **D29–D34** (unified program→workout contract, group rules, prescription shapes, zero prescribed sets, template→log snapshot, optional workout mood before/after).
+- Updated Slice 3.1 brief, architecture draft contract, and tickets to match I1–I15 (execution gate, exercise matching, confirmation rules, retention, polling, provider disclosure).
+- Captured market-research takeaways for PDF/program import; OCR/screenshots stay deferred.
+
+### Decisions
+
+- Do not implement Slice 3.1 until Slice 3’s canonical save path is stable.
+- Every saved template exercise requires a canonical `exercise_id`; exact unique aliases may prefill.
+- Structural/identity flags block confirmation; optional fields may stay `null` after acknowledgement.
+- Provider release requires verified no-training terms and disclosed retention controls.
+- Optional workout `mood_before` / `mood_after` (1–10, journal scale) on the day log and finish summary; never required; distinct from `session_rpe`; does not create a journal entry (D34).
+
+### Issues
+
+- None opened in this PR.
+
+### Next
+
+- Keep the Phase 1 path through Slice 3 (D1–D47). Open Slice 3.1 GitHub issues only after that foundation ships.
+
+### AI Notes
+
+- Cursor agent (Composer). Docs only; no application code or migrations.
+
 ## 2026-11-26 — Slice 3 workouts planning (PR #100)
 
 ### Completed

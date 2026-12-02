@@ -568,17 +568,17 @@ There is no `life_domains` lookup table and no `journal_domain_scores` table. Ph
 
 **workout logs** — completed sessions and set rows referencing `exercise_id` (not free text alone). Separate from templates.
 
-**workout / program templates** — canonical logical hierarchy (physical names in Slice 3):
+**workout / program templates** — canonical logical hierarchy (physical names in Slice 3; D29–D47):
 
 ```text
-ProgramTemplate
-  SessionTemplate[] (position, optional week_label / day_label)
-    ExerciseGroup[] (optional)
-    ExerciseTemplate[] → exercise_id, notes
-      SetPrescription[] (reps, load, rest, rpe/rir, tempo, notes)
+ProgramTemplate (kind: workout | program)
+  WorkoutTemplate[] (position, name, optional week_label / day_label)
+    ExerciseGroup[] (optional; contiguous, flat)
+    ExerciseTemplate[] → exercise_id, notes, optional group_id
+      SetPrescription[] (discriminated reps/load columns, rest, rpe/rir, notes)
 ```
 
-Completed workout logs remain separate from reusable prescriptions.
+Tempo cues live in exercise notes (no structured tempo column). Starting a log from a template snapshots prescriptions onto log `target_*` columns and snapshots group type/label onto log exercises so history can show labels. Completed workout logs remain separate from reusable prescriptions; group fields on the log are frozen snapshots, not live template links.
 
 **weekly_check_ins** — one row per user per week: stress, energy, seven required domain scores, optional habits, optional notes. No second mood score, sleep, motivation, nutrition adherence, or life-event text. Slice 2. [ADR-013](./ARCHITECTURE_DECISIONS.md).
 
