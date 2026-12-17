@@ -99,6 +99,8 @@ The two lines use the same day rule as the reflection. The screen edits local to
 
 “One win today” is a lightweight optional line on that day’s journal row (`journal_entries.win`). It is not a `wins` row, not a feed, and not a life event. [PRD.md](../../PRD.md) and [LAUNCH_PLAN.md](../../LAUNCH_PLAN.md) still plan Slice 7 structured dated records (`wins` and `life_events` tables). That plan stays. Gratitude is only `journal_entries.grateful_for`. It was not a PRD object before this decision. Slice 2 does not add a wins table, a wins page, insights over these lines, AI, or reminders.
 
+A later Mind follow-on may surface these same journal lines as a horizontal look-back strip on `/mind` (still not Slice 7): [`../mind_wins_gratitude/README.md`](../mind_wins_gratitude/README.md).
+
 ### Weekly check-in
 
 One row per user per check-in `week_start`. A second submit for that week is rejected. This slice does not edit a submitted check-in.
